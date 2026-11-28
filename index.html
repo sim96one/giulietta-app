@@ -35,13 +35,16 @@
             <div class="text-4xl mb-2">🍀</div>
             <h2 class="text-xl font-bold text-slate-100">Accesso Riservato</h2>
             <p class="text-xs text-slate-400 mb-4">Inserisci le credenziali per accedere alla tua Giulietta.</p>
-            
-            <input type="email" id="login-email" placeholder="Email" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-sm text-slate-100 focus:outline-none focus:border-alfa">
-            <input type="password" id="login-password" placeholder="Password" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-sm text-slate-100 focus:outline-none focus:border-alfa" onkeydown="if(event.key === 'Enter') handleLogin()">
-            
+
+            <!-- Avviso se la pagina è aperta come file:// -->
+            <p id="login-env-warning" class="text-xs text-amber-300 bg-amber-950/50 border border-amber-800/60 rounded-lg p-2 hidden"></p>
+
+            <input type="email" id="login-email" placeholder="Email" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-sm text-slate-100 focus:outline-none focus:border-alfa">
+            <input type="password" id="login-password" placeholder="Password" autocomplete="current-password" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-sm text-slate-100 focus:outline-none focus:border-alfa" onkeydown="if(event.key === 'Enter') handleLogin()">
+
             <button onclick="handleLogin()" id="login-btn" class="w-full bg-alfa hover:bg-alfadark text-white font-bold py-3 rounded-lg text-sm transition shadow mt-2">Accedi</button>
-            
-            <p id="login-error" class="text-xs text-red-400 mt-2 hidden"></p>
+
+            <p id="login-error" class="text-xs text-red-400 mt-2 hidden break-words"></p>
         </div>
     </div>
 
@@ -398,7 +401,7 @@
         const db = firebase.firestore();
         const auth = firebase.auth();
         const docRef = db.collection('giulietta').doc('maintenance_data');
-        
+
         const AUTHORIZED_UID = 'EZMegj8MMGS8lDXviy4WxrQz6DX2';
 
         const DEFAULT_SETTINGS = {
@@ -460,15 +463,42 @@
         };
 
         // ================= AUTENTICAZIONE E SICUREZZA =================
-        function handleLogin() {
-            const email = document.getElementById('login-email').value;
-            const password = document.getElementById('login-password').value;
+        const AUTH_ERROR_MESSAGES = {
+            'auth/invalid-credential': 'Email o password errate.',
+            'auth/invalid-login-credentials': 'Email o password errate.',
+            'auth/wrong-password': 'Email o password errate.',
+            'auth/user-not-found': 'Utente inesistente.',
+            'auth/invalid-email': 'Formato email non valido.',
+            'auth/user-disabled': 'Questo account è stato disabilitato.',
+            'auth/too-many-requests': 'Troppi tentativi falliti. Attendi qualche minuto e riprova.',
+            'auth/network-request-failed': 'Errore di rete. Controlla la connessione.',
+            'auth/operation-not-allowed': 'Login Email/Password non abilitato in Firebase Console (Authentication → Sign-in method).',
+            'auth/operation-not-supported-in-this-environment': 'Ambiente non supportato: apri la pagina via http(s), non da file://.',
+            'auth/invalid-api-key': 'API key Firebase non valida.',
+            'auth/api-key-not-valid.-please-pass-a-valid-api-key.': 'API key Firebase non valida.',
+            'auth/unauthorized-domain': 'Dominio non autorizzato: aggiungilo in Firebase Console → Authentication → Settings → Authorized domains.',
+            'auth/internal-error': 'Errore interno di Firebase Auth. Riprova.'
+        };
+
+        function showLoginError(message) {
             const errorDiv = document.getElementById('login-error');
+            errorDiv.innerText = message;
+            errorDiv.classList.remove('hidden');
+        }
+
+        function hideLoginError() {
+            document.getElementById('login-error').classList.add('hidden');
+        }
+
+        function handleLogin() {
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
             const btn = document.getElementById('login-btn');
 
+            hideLoginError();
+
             if (!email || !password) {
-                errorDiv.innerText = "Inserisci email e password.";
-                errorDiv.classList.remove('hidden');
+                showLoginError("Inserisci email e password.");
                 return;
             }
 
@@ -476,14 +506,12 @@
             btn.disabled = true;
 
             auth.signInWithEmailAndPassword(email, password)
-                .then(() => {
-                    errorDiv.classList.add('hidden');
-                    btn.innerText = "Accedi";
-                    btn.disabled = false;
+                .catch((err) => {
+                    console.error('Login error:', err.code, err.message);
+                    const friendly = AUTH_ERROR_MESSAGES[err.code];
+                    showLoginError(friendly ? `${friendly} (${err.code})` : `Errore: ${err.code || err.message}`);
                 })
-                .catch(() => {
-                    errorDiv.innerText = "Credenziali errate o utente inesistente.";
-                    errorDiv.classList.remove('hidden');
+                .finally(() => {
                     btn.innerText = "Accedi";
                     btn.disabled = false;
                 });
@@ -541,10 +569,13 @@
             const loginScreen = document.getElementById('login-screen');
             const appContainer = document.getElementById('app-container');
 
+            if (user) console.log('UID loggato:', user.uid);
+
             if (user && user.uid === AUTHORIZED_UID) {
+                hideLoginError();
                 loginScreen.classList.add('hidden');
                 appContainer.classList.remove('hidden');
-                
+
                 if (!unsubscribeSnapshot) {
                     unsubscribeSnapshot = docRef.onSnapshot((doc) => {
                         if (doc.exists) {
@@ -556,12 +587,15 @@
                         updateUI();
                     }, (error) => {
                         console.error("Errore sincronizzazione Cloud:", error);
-                        updateSyncBadge(false);
+                        updateSyncBadge(false, error && error.code ? error.code : '');
                     });
                 }
             } else {
                 if (user) {
-                    alert("Accesso negato: questo account non è autorizzato.");
+                    // Credenziali corrette ma UID diverso da AUTHORIZED_UID:
+                    // mostro l'UID reale per poterlo confrontare/correggere.
+                    console.warn('Accesso negato. UID atteso:', AUTHORIZED_UID, '- UID ricevuto:', user.uid);
+                    showLoginError(`Accesso negato: l'UID di questo account (${user.uid}) non coincide con AUTHORIZED_UID nel codice.`);
                     auth.signOut();
                 }
                 loginScreen.classList.remove('hidden');
@@ -576,11 +610,11 @@
         // ================= UTILS =================
         function escapeHtml(str) {
             return String(str ?? '')
-                .replace(/&/g, '&')
-                .replace(/</g, '<')
-                .replace(/>/g, '>')
-                .replace(/"/g, '"')
-                .replace(/'/g, ''');
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
         }
 
         function addMonths(dateObj, months) {
@@ -595,12 +629,12 @@
                 updateSyncBadge(true);
             }).catch((err) => {
                 console.error("Errore salvataggio Cloud:", err);
-                updateSyncBadge(false);
-                alert("⚠️ Errore di salvataggio in Cloud! Verifica la connessione o le regole di Firestore.");
+                updateSyncBadge(false, err && err.code ? err.code : '');
+                alert("⚠️ Errore di salvataggio in Cloud! Verifica la connessione o le regole di Firestore." + (err && err.code ? `\n(${err.code})` : ''));
             });
         }
 
-        function updateSyncBadge(isOnline) {
+        function updateSyncBadge(isOnline, detail) {
             const badge = document.getElementById('sync-status');
             const text = document.getElementById('sync-text');
             if (isOnline === true) {
@@ -608,7 +642,7 @@
                 text.innerText = "Sincronizzato Cloud";
             } else if (isOnline === false) {
                 badge.className = "w-2 h-2 rounded-full bg-red-500 inline-block shrink-0";
-                text.innerText = "Errore Connessione";
+                text.innerText = detail ? `Errore Connessione (${detail})` : "Errore Connessione";
             } else {
                 badge.className = "w-2 h-2 rounded-full bg-amber-500 animate-pulse inline-block shrink-0";
                 text.innerText = "Salvataggio...";
@@ -617,6 +651,13 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('log-date').valueAsDate = new Date();
+
+            // Avviso se la pagina è aperta come file:// (Firebase Auth non funziona)
+            if (location.protocol === 'file:') {
+                const warn = document.getElementById('login-env-warning');
+                warn.innerText = "⚠️ Pagina aperta da file://. Il login Firebase non funziona così: servila via http(s) (Firebase Hosting, GitHub Pages, oppure 'npx serve' in locale).";
+                warn.classList.remove('hidden');
+            }
         });
 
         function applyKmDeltaToTires(oldKm, newKm) {
@@ -634,7 +675,7 @@
             const s = state.settings;
             const currentKm = s.currentKm || 0;
             document.getElementById('header-km-display').innerText = `${currentKm.toLocaleString('it-IT')} km`;
-            
+
             // Settings inputs
             document.getElementById('setting-current-km').value = currentKm;
             document.getElementById('setting-km-purchase').value = s.kmPurchase || '';
@@ -738,7 +779,9 @@
             const now = Date.now();
 
             // Se è un intervento area GPL senza log ma con gplInstallKm/Date impostati, usa l'installazione come baseline
-            const isGplItemWithBaseline = item.area === 'GPL' && lastKm === null && lastDateMs === null && (hasGpl || state.settings.gplInstallDate);
+            // La baseline GPL vale solo se esiste il riferimento pertinente: km di installazione per le voci a km, data di installazione per quelle a tempo
+            const hasRelevantGplBaseline = Boolean((item.adoptedKm && hasGpl) || (item.adoptedMonths && state.settings.gplInstallDate));
+            const isGplItemWithBaseline = item.area === 'GPL' && lastKm === null && lastDateMs === null && hasRelevantGplBaseline;
 
             if (isGplItemWithBaseline) {
                 const baseKm = hasGpl ? Number(state.settings.gplInstallKm) : null;
@@ -768,7 +811,8 @@
                 let isTimeScaduto = false;
                 let nextDate = null;
 
-                if (item.adoptedMonths && state.settings.carYear) {
+                // Le voci GPL non partono dall'anno di immatricolazione: senza data di installazione non hanno scadenza a tempo
+                if (item.adoptedMonths && state.settings.carYear && item.area !== 'GPL') {
                     const carStartDate = new Date(Number(state.settings.carYear), 0, 1);
                     nextDate = addMonths(carStartDate, item.adoptedMonths);
                     if (nextDate.getTime() <= now) {
@@ -823,7 +867,7 @@
             const typeFilter = document.getElementById('filter-type').value;
 
             let counts = { SCADUTO: 0, IN_SCADENZA: 0, OK: 0, MAI_FATTO: 0 };
-            
+
             const computedList = state.items.map(item => {
                 const comp = computeItemStatus(item);
                 if (item.active) {
@@ -841,11 +885,11 @@
             document.getElementById('cnt-maifatto').innerText = counts.MAI_FATTO;
 
             container.innerHTML = '';
-            
+
             computedList.forEach(({ item, comp }) => {
                 if (areaFilter !== 'ALL' && item.area !== areaFilter) return;
                 if (typeFilter !== 'ALL' && item.type !== typeFilter) return;
-                
+
                 // Filtro stato allineato ai contatori
                 if (statusFilter === 'INACTIVE') {
                     if (item.active) return;
@@ -885,7 +929,7 @@
                     estDateSubtext = `<span class="text-[10px] text-slate-400 font-normal ml-1">(~${daysLeft} gg · ${comp.estDateFromKm.toLocaleDateString('it-IT')})</span>`;
                 }
 
-                const typeLabel = item.type === 'mandatory' 
+                const typeLabel = item.type === 'mandatory'
                     ? '<span class="ml-1 text-[8px] font-bold text-red-200 bg-red-900/50 px-1 py-0.5 rounded border border-red-700/50 uppercase">Fondamentale</span>'
                     : '<span class="ml-1 text-[8px] font-bold text-slate-300 bg-slate-700/50 px-1 py-0.5 rounded border border-slate-600/50 uppercase">Facoltativo</span>';
 
@@ -900,7 +944,7 @@
                 const card = document.createElement('div');
                 const isRed = comp.status === 'SCADUTO' || comp.status === 'MAI_ESEGUITO_SCADUTO';
                 card.className = `bg-slate-800 border ${isRed ? 'border-red-800/80' : 'border-slate-700'} ${!item.active ? 'opacity-65' : ''} rounded-xl p-3 shadow-sm space-y-2`;
-                
+
                 card.innerHTML = `
                     <div class="flex items-start justify-between gap-2">
                         <div>
@@ -1034,7 +1078,7 @@
                 item.innerHTML = `
                     <div class="flex justify-between items-start">
                         <span class="font-bold text-slate-200">${escapeHtml(log.itemName || '')}</span>
-                        <button onclick="deleteLog(${log.id})" class="text-red-400 hover:text-red-300 font-bold text-xs px-1">✕</button>
+                        <button onclick="deleteLog(${Number(log.id)})" class="text-red-400 hover:text-red-300 font-bold text-xs px-1">✕</button>
                     </div>
                     <div class="flex justify-between text-slate-400 font-mono text-[11px]">
                         <span>📅 ${new Date(log.date).toLocaleDateString('it-IT')}</span>
@@ -1098,7 +1142,7 @@
 
         function deleteLog(id) {
             if (confirm('Eliminare questo intervento dal registro Cloud?')) {
-                state.logs = state.logs.filter(l => l.id !== id);
+                state.logs = state.logs.filter(l => Number(l.id) !== Number(id));
                 syncToCloud();
             }
         }

@@ -495,6 +495,7 @@
             const password = document.getElementById('login-password').value;
             const btn = document.getElementById('login-btn');
 
+            if (btn.disabled) return; // evita invii multipli (Enter ripetuto)
             hideLoginError();
 
             if (!email || !password) {
@@ -549,7 +550,8 @@
                 }
             });
 
-            const mergedSpecs = Array.isArray(cloudData.specs) && cloudData.specs.length > 0
+            // Un array vuoto è una scelta valida (specifiche cancellate): i default servono solo se il campo non esiste
+            const mergedSpecs = Array.isArray(cloudData.specs)
                 ? cloudData.specs
                 : JSON.parse(JSON.stringify(DEFAULT_SPECS));
 
@@ -618,8 +620,13 @@
         }
 
         function addMonths(dateObj, months) {
+            // Evita l'overflow di fine mese (es. 31 gen + 1 mese = 28/29 feb, non 3 marzo)
             const d = new Date(dateObj.getTime());
+            const day = d.getDate();
+            d.setDate(1);
             d.setMonth(d.getMonth() + Number(months));
+            const lastDayOfMonth = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+            d.setDate(Math.min(day, lastDayOfMonth));
             return d;
         }
 
@@ -671,26 +678,32 @@
             }
         }
 
+        // Aggiorna un campo solo se l'utente non ci sta scrivendo dentro (evita che una sincronizzazione cancelli la digitazione)
+        function setInputValue(id, value) {
+            const el = document.getElementById(id);
+            if (el && document.activeElement !== el) el.value = value;
+        }
+
         function updateUI() {
             const s = state.settings;
             const currentKm = s.currentKm || 0;
             document.getElementById('header-km-display').innerText = `${currentKm.toLocaleString('it-IT')} km`;
 
             // Settings inputs
-            document.getElementById('setting-current-km').value = currentKm;
-            document.getElementById('setting-km-purchase').value = s.kmPurchase || '';
-            document.getElementById('setting-km-week').value = s.kmPerWeek || 650;
-            document.getElementById('setting-car-year').value = s.carYear || '';
+            setInputValue('setting-current-km', currentKm);
+            setInputValue('setting-km-purchase', s.kmPurchase || '');
+            setInputValue('setting-km-week', s.kmPerWeek || 650);
+            setInputValue('setting-car-year', s.carYear || '');
 
-            document.getElementById('setting-gpl-km').value = s.gplInstallKm || '';
-            document.getElementById('setting-gpl-date').value = s.gplInstallDate || '';
-            document.getElementById('setting-gpl-cost').value = s.gplInstallCost ?? '';
-            document.getElementById('setting-gpl-saving').value = s.gplSavingPerKm ?? 0.065;
+            setInputValue('setting-gpl-km', s.gplInstallKm || '');
+            setInputValue('setting-gpl-date', s.gplInstallDate || '');
+            setInputValue('setting-gpl-cost', s.gplInstallCost ?? '');
+            setInputValue('setting-gpl-saving', s.gplSavingPerKm ?? 0.065);
 
             const tires = s.tireSets || { active: 'summer', summerKm: 0, winterKm: 0 };
-            document.getElementById('setting-tire-active').value = tires.active || 'summer';
-            document.getElementById('setting-tire-summer').value = tires.summerKm || 0;
-            document.getElementById('setting-tire-winter').value = tires.winterKm || 0;
+            setInputValue('setting-tire-active', tires.active || 'summer');
+            setInputValue('setting-tire-summer', tires.summerKm || 0);
+            setInputValue('setting-tire-winter', tires.winterKm || 0);
 
             const tireBadge = document.getElementById('tire-active-badge');
             if (tires.active === 'winter') {
@@ -1246,11 +1259,13 @@
         function exportCSV() {
             if (state.logs.length === 0) return alert('Registro vuoto.');
             const esc = s => `"${String(s || '').replace(/"/g, '""')}"`;
-            let csv = 'Data,Intervento,Km,Eseguito Da,Costo,Note\n';
+            // Formato per Excel in italiano: separatore ";", virgola decimale, BOM UTF-8 per € e accenti
+            let csv = '\uFEFFData;Intervento;Km;Eseguito Da;Costo;Note\r\n';
             state.logs.forEach(l => {
-                csv += `${esc(l.date)},${esc(l.itemName)},${l.km || 0},${esc(l.doneBy)},${l.cost || ''},${esc(l.notes)}\n`;
+                const cost = (l.cost || l.cost === 0) ? String(l.cost).replace('.', ',') : '';
+                csv += `${esc(l.date)};${esc(l.itemName)};${l.km || 0};${esc(l.doneBy)};${cost};${esc(l.notes)}\r\n`;
             });
-            downloadFile(csv, 'giulietta_registro.csv', 'text/csv');
+            downloadFile(csv, 'giulietta_registro.csv', 'text/csv;charset=utf-8');
         }
 
         function exportJSON() {

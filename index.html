@@ -45,27 +45,51 @@
         </div>
     </div>
 
-    <!-- ================= APPLICAZIONE (Nascosta finché non fai il login) ================= -->
-    <div id="app-container" class="hidden">
-        <header class="bg-slate-800 border-b border-slate-700 sticky top-0 z-30 px-4 py-3 shadow-md flex items-center justify-between">
-            <div class="flex items-center space-x-3">
-                <div class="bg-alfa text-white p-2 rounded-lg font-black text-xl shadow select-none">🍀</div>
+    <!-- ================= MODALE SCHEDA RICAMBI & SPECIFICHE ================= -->
+    <div id="specs-modal" class="fixed inset-0 bg-black/80 z-40 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-800 border border-slate-700 rounded-2xl w-full max-w-lg max-h-[85vh] flex flex-col shadow-2xl">
+            <div class="p-4 border-b border-slate-700 flex items-center justify-between">
                 <div>
-                    <h1 class="font-bold text-lg leading-tight select-none">Giulietta 1.4T 120CV</h1>
+                    <h3 class="font-bold text-base text-slate-100">📖 Codici Ricambio & Specifiche</h3>
+                    <p class="text-[11px] text-slate-400">Giulietta 1.4 T-Jet 120 CV (940) · Sincronizzato Cloud</p>
+                </div>
+                <button onclick="toggleSpecsModal(false)" class="bg-slate-700 hover:bg-slate-600 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-bold">✕ Chiudi</button>
+            </div>
+            <div id="specs-list-container" class="p-4 overflow-y-auto space-y-2 flex-1"></div>
+            <div class="p-3 border-t border-slate-700 bg-slate-900/60 rounded-b-2xl space-y-2">
+                <div class="text-[10px] font-bold text-slate-400 uppercase">Aggiungi Specifica / Codice</div>
+                <div class="grid grid-cols-5 gap-2">
+                    <input type="text" id="spec-new-label" placeholder="Es. Coppia tappo olio" class="col-span-2 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100">
+                    <input type="text" id="spec-new-value" placeholder="Es. 25 Nm / Codice" class="col-span-2 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100">
+                    <button onclick="addSpecRow()" class="col-span-1 bg-alfa hover:bg-alfadark text-white font-bold rounded-lg text-xs transition">+ Salva</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= APPLICAZIONE ================= -->
+    <div id="app-container" class="hidden">
+        <header class="bg-slate-800 border-b border-slate-700 sticky top-0 z-30 px-4 py-3 shadow-md flex items-center justify-between gap-2">
+            <div class="flex items-center space-x-2.5 min-w-0">
+                <div class="bg-alfa text-white p-2 rounded-lg font-black text-lg shadow select-none shrink-0">🍀</div>
+                <div class="min-w-0">
+                    <h1 class="font-bold text-base sm:text-lg leading-tight truncate select-none">Giulietta 1.4T 120CV</h1>
                     <div class="flex items-center gap-1.5">
-                        <span id="sync-status" class="w-2 h-2 rounded-full bg-amber-500 inline-block"></span>
-                        <p id="sync-text" class="text-[10px] text-slate-400 select-none">Connessione Cloud...</p>
+                        <span id="sync-status" class="w-2 h-2 rounded-full bg-amber-500 inline-block shrink-0"></span>
+                        <p id="sync-text" class="text-[10px] text-slate-400 truncate select-none">Connessione Cloud...</p>
                     </div>
                 </div>
             </div>
-            <div class="flex items-center gap-3">
-                <div class="bg-slate-700/60 border border-slate-600 px-3 py-1.5 rounded-xl text-right">
-                    <div class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider select-none">Km Attuali</div>
-                    <div id="header-km-display" class="font-mono font-bold text-amber-400 text-sm">-- km</div>
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="bg-slate-700/60 border border-slate-600 px-2.5 py-1 rounded-xl text-right">
+                    <div class="text-[9px] text-slate-400 font-semibold uppercase tracking-wider select-none">Km Attuali</div>
+                    <div id="header-km-display" class="font-mono font-bold text-amber-400 text-xs sm:text-sm">-- km</div>
                 </div>
-                <!-- Pulsante Logout -->
+                <button onclick="toggleSpecsModal(true)" class="bg-slate-700 hover:bg-slate-600 border border-slate-600 text-slate-200 p-2 rounded-xl transition" title="Codici Ricambio e Specifiche">
+                    <span class="text-sm leading-none">📖</span>
+                </button>
                 <button onclick="handleLogout()" class="bg-red-900/40 hover:bg-red-800/60 border border-red-800/50 text-red-300 p-2 rounded-xl transition" title="Disconnetti">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
                 </button>
             </div>
         </header>
@@ -73,41 +97,83 @@
         <nav class="flex bg-slate-800 border-b border-slate-700 text-xs font-semibold text-slate-400 select-none">
             <button onclick="switchTab('plan')" id="tab-btn-plan" class="flex-1 py-3 text-center border-b-2 border-alfa text-alfa font-bold transition">📋 PIANO</button>
             <button onclick="switchTab('logs')" id="tab-btn-logs" class="flex-1 py-3 text-center border-b-2 border-transparent hover:text-slate-200 transition">📜 REGISTRO</button>
-            <button onclick="switchTab('settings')" id="tab-btn-settings" class="flex-1 py-3 text-center border-b-2 border-transparent hover:text-slate-200 transition">⚙️ IMPOSTAZIONI / BACKUP</button>
+            <button onclick="switchTab('settings')" id="tab-btn-settings" class="flex-1 py-3 text-center border-b-2 border-transparent hover:text-slate-200 transition">⚙️ IMPOSTAZIONI</button>
         </nav>
 
         <main class="max-w-xl mx-auto p-4">
-            <!-- TAB 1: PIANO -->
+            <!-- ================= TAB 1: PIANO ================= -->
             <section id="tab-plan" class="space-y-4">
-                <div class="grid grid-cols-3 gap-2 text-center text-xs select-none">
-                    <div class="bg-red-950/40 border border-red-800/50 p-2.5 rounded-xl">
-                        <div id="cnt-scaduto" class="text-lg font-bold text-red-400">0</div>
-                        <div class="text-slate-400 text-[10px] font-semibold">SCADUTI</div>
+                <!-- Contatori allineati ai filtri -->
+                <div class="grid grid-cols-4 gap-2 text-center text-xs select-none">
+                    <div class="bg-red-950/40 border border-red-800/50 p-2 rounded-xl">
+                        <div id="cnt-scaduto" class="text-base font-bold text-red-400">0</div>
+                        <div class="text-slate-400 text-[9px] font-semibold uppercase">Scaduti</div>
                     </div>
-                    <div class="bg-amber-950/40 border border-amber-800/50 p-2.5 rounded-xl">
-                        <div id="cnt-scadenza" class="text-lg font-bold text-amber-400">0</div>
-                        <div class="text-slate-400 text-[10px] font-semibold">IN SCADENZA</div>
+                    <div class="bg-amber-950/40 border border-amber-800/50 p-2 rounded-xl">
+                        <div id="cnt-scadenza" class="text-base font-bold text-amber-400">0</div>
+                        <div class="text-slate-400 text-[9px] font-semibold uppercase">In Scad.</div>
                     </div>
-                    <div class="bg-emerald-950/40 border border-emerald-800/50 p-2.5 rounded-xl">
-                        <div id="cnt-ok" class="text-lg font-bold text-emerald-400">0</div>
-                        <div class="text-slate-400 text-[10px] font-semibold">REGOLARI</div>
+                    <div class="bg-emerald-950/40 border border-emerald-800/50 p-2 rounded-xl">
+                        <div id="cnt-ok" class="text-base font-bold text-emerald-400">0</div>
+                        <div class="text-slate-400 text-[9px] font-semibold uppercase">Regolari</div>
+                    </div>
+                    <div class="bg-blue-950/40 border border-blue-800/50 p-2 rounded-xl">
+                        <div id="cnt-maifatto" class="text-base font-bold text-blue-400">0</div>
+                        <div class="text-slate-400 text-[9px] font-semibold uppercase">Mai Fatti</div>
                     </div>
                 </div>
 
+                <!-- Card Ammortamento Impianto GPL (visibile se gplInstallKm è impostato) -->
+                <div id="gpl-amortization-card" class="hidden bg-slate-800 border border-emerald-800/60 rounded-xl p-3.5 shadow space-y-2">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-sm">⛽</span>
+                            <span class="font-bold text-xs text-emerald-300 uppercase tracking-wider">Impianto GPL & Ammortamento</span>
+                        </div>
+                        <span class="font-mono text-xs font-bold text-emerald-400" id="gpl-km-done">0 km a gas</span>
+                    </div>
+                    <div id="gpl-breakeven-box" class="space-y-1.5">
+                        <div class="flex justify-between text-[11px] text-slate-300">
+                            <span>Recuperato: <strong id="gpl-saved-eur" class="text-emerald-400">€ 0</strong> / <span id="gpl-target-eur">€ 0</span></span>
+                            <span id="gpl-progress-pct" class="font-mono font-bold text-amber-400">0%</span>
+                        </div>
+                        <div class="w-full bg-slate-900 rounded-full h-2 overflow-hidden border border-slate-700">
+                            <div id="gpl-progress-bar" class="bg-emerald-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                        <div id="gpl-remaining-text" class="text-[10px] text-slate-400 text-right"></div>
+                    </div>
+                </div>
+
+                <!-- Barra rapida Treni Gomme -->
+                <div class="bg-slate-800/80 border border-slate-700 rounded-xl px-3 py-2 flex items-center justify-between text-xs">
+                    <div class="flex items-center gap-2">
+                        <span class="text-slate-400 text-[11px]">Gomme:</span>
+                        <button onclick="quickSwitchTires()" id="tire-active-badge" class="font-bold px-2 py-0.5 rounded-md bg-amber-900/50 border border-amber-700/60 text-amber-300 text-[11px] transition">☀️ Estive</button>
+                    </div>
+                    <div class="font-mono text-[11px] text-slate-300 flex gap-3">
+                        <span>☀️ <strong id="tire-summer-km">0</strong> km</span>
+                        <span>❄️ <strong id="tire-winter-km">0</strong> km</span>
+                    </div>
+                </div>
+
+                <!-- Ricerca & Filtri -->
                 <div class="space-y-2">
                     <div class="flex gap-2">
-                        <input type="text" id="search-input" oninput="renderPlan()" placeholder="Cerca intervento..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-alfa">
+                        <input type="text" id="search-input" oninput="renderPlan()" placeholder="Cerca intervento o ricambio..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-alfa">
+                        <button onclick="toggleNewItemPanel()" class="bg-alfa hover:bg-alfadark text-white font-bold px-3 rounded-xl text-xs shrink-0 transition" title="Aggiungi voce al piano">+ Voce</button>
                     </div>
                     <div class="grid grid-cols-3 gap-2">
                         <select id="filter-status" onchange="renderPlan()" class="w-full h-10 bg-slate-800 border border-slate-700 rounded-xl px-2 text-xs text-slate-300 focus:outline-none focus:border-alfa">
-                            <option value="ALL">Stato: Tutti</option>
+                            <option value="ALL">Stato: Attivi</option>
                             <option value="TO_DO">Da Eseguire</option>
-                            <option value="DONE">Già Eseguiti</option>
+                            <option value="DONE">Regolari</option>
+                            <option value="NEVER_DONE">Mai Fatti</option>
+                            <option value="INACTIVE">Disattivati</option>
                         </select>
                         <select id="filter-type" onchange="renderPlan()" class="w-full h-10 bg-slate-800 border border-slate-700 rounded-xl px-2 text-xs text-slate-300 focus:outline-none focus:border-alfa">
                             <option value="ALL">Tipo: Tutti</option>
-                            <option value="mandatory">Sostituzioni Fondamentali</option>
-                            <option value="optional">Controlli Facoltativi</option>
+                            <option value="mandatory">Fondamentali</option>
+                            <option value="optional">Facoltativi</option>
                         </select>
                         <select id="filter-area" onchange="renderPlan()" class="w-full h-10 bg-slate-800 border border-slate-700 rounded-xl px-2 text-xs text-slate-300 focus:outline-none focus:border-alfa">
                             <option value="ALL">Area: Tutte</option>
@@ -122,11 +188,66 @@
                     </div>
                 </div>
 
+                <!-- Pannello Collapsabile: Aggiungi Nuova Voce -->
+                <div id="new-item-panel" class="hidden bg-slate-800 border border-alfa/60 rounded-xl p-4 space-y-3 shadow-lg">
+                    <div class="flex justify-between items-center">
+                        <h3 class="font-bold text-xs text-slate-200 uppercase">➕ Aggiungi Voce Personalizzata</h3>
+                        <button onclick="toggleNewItemPanel()" class="text-slate-400 hover:text-slate-200 text-xs">✕</button>
+                    </div>
+                    <form onsubmit="handleAddNewItem(event)" class="space-y-2.5 text-xs">
+                        <div class="grid grid-cols-3 gap-2">
+                            <select id="new-item-area" class="col-span-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-slate-100">
+                                <option value="Motore">Motore</option>
+                                <option value="Distribuzione">Distribuzione</option>
+                                <option value="Liquidi">Liquidi</option>
+                                <option value="Freni e ruote">Freni e ruote</option>
+                                <option value="Elettrico">Elettrico</option>
+                                <option value="GPL">GPL</option>
+                                <option value="Documenti">Documenti</option>
+                            </select>
+                            <input type="text" id="new-item-name" required placeholder="Nome intervento" class="col-span-2 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-slate-100">
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <input type="number" id="new-item-km" placeholder="Ogni Km (es. 30000)" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-slate-100">
+                            <input type="number" id="new-item-months" placeholder="Ogni Mesi (es. 12)" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-slate-100">
+                            <select id="new-item-type" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-slate-100">
+                                <option value="mandatory">Fondamentale</option>
+                                <option value="optional">Facoltativo</option>
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="text" id="new-item-who" placeholder="Chi esegue (Fai da te / Officina)" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-slate-100">
+                            <input type="text" id="new-item-notes" placeholder="Note / Codice ricambio" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-slate-100">
+                        </div>
+                        <button type="submit" class="w-full bg-alfa hover:bg-alfadark text-white font-bold py-2 rounded-lg transition">AGGIUNGI AL PIANO</button>
+                    </form>
+                </div>
+
                 <div id="plan-items-container" class="space-y-3"></div>
             </section>
 
-            <!-- TAB 2: REGISTRO -->
+            <!-- ================= TAB 2: REGISTRO ================= -->
             <section id="tab-logs" class="space-y-4 hidden">
+                <!-- Mini-cruscotto Costi -->
+                <div class="bg-slate-800 border border-slate-700 rounded-xl p-3.5 shadow space-y-2">
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="bg-slate-900/70 p-2 rounded-lg">
+                            <div class="text-[9px] text-slate-400 uppercase font-semibold">Speso <span id="logs-current-year-lbl">2026</span></div>
+                            <div id="logs-cost-year" class="font-mono font-bold text-sm text-emerald-400">€ 0,00</div>
+                        </div>
+                        <div class="bg-slate-900/70 p-2 rounded-lg">
+                            <div class="text-[9px] text-slate-400 uppercase font-semibold">Totale Storico</div>
+                            <div id="logs-cost-total" class="font-mono font-bold text-sm text-slate-100">€ 0,00</div>
+                        </div>
+                        <div class="bg-slate-900/70 p-2 rounded-lg">
+                            <div class="text-[9px] text-slate-400 uppercase font-semibold">Costo / Km</div>
+                            <div id="logs-cost-per-km" class="font-mono font-bold text-sm text-amber-400">—</div>
+                        </div>
+                    </div>
+                    <div id="logs-cost-split" class="text-[10px] text-slate-400 text-center"></div>
+                </div>
+
+                <!-- Form Nuovo Intervento -->
                 <div class="bg-slate-800 border border-slate-700 rounded-xl p-4 space-y-3 shadow">
                     <h3 class="font-bold text-sm text-slate-200">➕ Registra Nuovo Intervento</h3>
                     <form id="log-form" onsubmit="handleAddLog(event)" class="space-y-3">
@@ -141,7 +262,7 @@
                             </div>
                             <div>
                                 <label class="block text-[10px] text-slate-400 font-semibold mb-1">KM VEICOLO</label>
-                                <input type="number" id="log-km" required placeholder="62200" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-100">
+                                <input type="number" id="log-km" required placeholder="65000" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-100">
                             </div>
                         </div>
                         <div class="grid grid-cols-2 gap-2">
@@ -156,7 +277,7 @@
                         </div>
                         <div>
                             <label class="block text-[10px] text-slate-400 font-semibold mb-1">NOTE / MARCA RICAMBI</label>
-                            <input type="text" id="log-notes" placeholder="Es. Selenia 5W-40, filtro UFI" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-100">
+                            <input type="text" id="log-notes" placeholder="Es. Selenia Multipower Gas 5W-40, filtro 55242758" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-100">
                         </div>
                         <button type="submit" class="w-full bg-alfa hover:bg-alfadark text-white font-bold py-2.5 rounded-lg text-xs transition shadow">SALVA IN CLOUD</button>
                     </form>
@@ -168,8 +289,9 @@
                 </div>
             </section>
 
-            <!-- TAB 3: IMPOSTAZIONI & BACKUP -->
+            <!-- ================= TAB 3: IMPOSTAZIONI & BACKUP ================= -->
             <section id="tab-settings" class="space-y-4 hidden">
+                <!-- Parametri Veicolo -->
                 <div class="bg-slate-800 border border-slate-700 rounded-xl p-4 space-y-3 shadow">
                     <h3 class="font-bold text-sm text-slate-200">🚘 Parametri Veicolo</h3>
                     <div class="space-y-3">
@@ -177,24 +299,85 @@
                             <label class="block text-xs text-slate-400 mb-1">Chilometraggio Attuale Auto</label>
                             <div class="flex gap-2">
                                 <input type="number" id="setting-current-km" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-amber-400 font-mono font-bold">
-                                <button onclick="updateCurrentKm()" class="bg-slate-700 hover:bg-slate-600 px-4 rounded-lg text-xs font-bold text-slate-200">Aggiorna</button>
+                                <button onclick="updateCurrentKm()" class="bg-alfa hover:bg-alfadark px-4 rounded-lg text-xs font-bold text-white transition">Aggiorna</button>
                             </div>
                         </div>
-                        <div>
-                            <label class="block text-xs text-slate-400 mb-1">Km Medi Settimanali</label>
-                            <input type="number" id="setting-km-week" onchange="saveSettingsFromForm()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100">
-                        </div>
-                        <div>
-                            <label class="block text-xs text-slate-400 mb-1">Anno Immatricolazione Auto</label>
-                            <input type="number" id="setting-car-year" onchange="saveSettingsFromForm()" placeholder="Es. 2012" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-slate-100">
+                        <div class="grid grid-cols-3 gap-2">
+                            <div>
+                                <label class="block text-[11px] text-slate-400 mb-1">Km all'Acquisto</label>
+                                <input type="number" id="setting-km-purchase" onchange="saveSettingsFromForm()" placeholder="65000" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-100">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-slate-400 mb-1">Km Medi / Sett.</label>
+                                <input type="number" id="setting-km-week" onchange="saveSettingsFromForm()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-100">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-slate-400 mb-1">Anno Immatr.</label>
+                                <input type="number" id="setting-car-year" onchange="saveSettingsFromForm()" placeholder="2019" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-100">
+                            </div>
                         </div>
                     </div>
                 </div>
 
+                <!-- Parametri Impianto GPL -->
+                <div class="bg-slate-800 border border-emerald-800/50 rounded-xl p-4 space-y-3 shadow">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-sm text-emerald-300">⛽ Impianto GPL (Landi Renzo)</h3>
+                        <span class="text-[10px] text-slate-400">Attiva auto-calcolo scadenze</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">Km Installazione GPL</label>
+                            <input type="number" id="setting-gpl-km" onchange="saveSettingsFromForm()" placeholder="Es. 66000" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-emerald-400 font-mono font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">Data Installazione GPL</label>
+                            <input type="date" id="setting-gpl-date" onchange="saveSettingsFromForm()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-100">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">Costo Impianto (€)</label>
+                            <input type="number" step="1" id="setting-gpl-cost" onchange="saveSettingsFromForm()" placeholder="Es. 1500" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-100">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">Risparmio Stimato (€/km)</label>
+                            <input type="number" step="0.005" id="setting-gpl-saving" onchange="saveSettingsFromForm()" placeholder="0.065" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-100">
+                        </div>
+                    </div>
+                    <p class="text-[10px] text-slate-400 leading-relaxed">
+                        Inserendo i km di installazione, la prima scadenza filtri GPL parte da quella soglia, le candele passano a 20.000 km e viene tracciata la scadenza decennale della bombola.
+                    </p>
+                </div>
+
+                <!-- Gestione Treni Gomme -->
                 <div class="bg-slate-800 border border-slate-700 rounded-xl p-4 space-y-3 shadow">
-                    <h3 class="font-bold text-sm text-slate-200">💾 Esportazione Locale</h3>
+                    <h3 class="font-bold text-sm text-slate-200">🛞 Contatore Treni Gomme</h3>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">Treno Montato</label>
+                            <select id="setting-tire-active" onchange="saveTireSettings()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-xs text-slate-100">
+                                <option value="summer">☀️ Estive</option>
+                                <option value="winter">❄️ Invernali</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">Km Estive</label>
+                            <input type="number" id="setting-tire-summer" onchange="saveTireSettings()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-100 font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">Km Invernali</label>
+                            <input type="number" id="setting-tire-winter" onchange="saveTireSettings()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-100 font-mono">
+                        </div>
+                    </div>
+                    <p class="text-[10px] text-slate-400">Ogni volta che aggiorni i km dell'auto, la differenza viene sommata automaticamente al treno montato.</p>
+                </div>
+
+                <!-- Esportazione & Ripristino -->
+                <div class="bg-slate-800 border border-slate-700 rounded-xl p-4 space-y-2.5 shadow">
+                    <h3 class="font-bold text-sm text-slate-200">💾 Backup & Ripristino Locale</h3>
                     <button onclick="exportCSV()" class="w-full bg-emerald-700 hover:bg-emerald-600 text-white font-bold py-2.5 rounded-lg text-xs transition">📊 ESPORTA REGISTRO IN CSV (Excel)</button>
-                    <button onclick="exportJSON()" class="w-full bg-blue-700 hover:bg-blue-600 text-white font-bold py-2.5 rounded-lg text-xs transition">📦 DOWNLOAD BACKUP (JSON)</button>
+                    <button onclick="exportJSON()" class="w-full bg-blue-700 hover:bg-blue-600 text-white font-bold py-2.5 rounded-lg text-xs transition">📦 DOWNLOAD BACKUP COMPLETO (JSON)</button>
+                    <button onclick="document.getElementById('import-json-input').click()" class="w-full bg-slate-700 hover:bg-slate-600 border border-slate-600 text-slate-200 font-bold py-2.5 rounded-lg text-xs transition">📥 IMPORTA BACKUP (JSON)</button>
+                    <input type="file" id="import-json-input" accept=".json,application/json" class="hidden" onchange="importJSON(event)">
                 </div>
             </section>
         </main>
@@ -202,7 +385,7 @@
 
     <script>
         const firebaseConfig = {
-            apiKey: "AIzaSyAWTZwciDJ6n8aCJzY8LMpanD2P4bB_4MU", // <--- INCOLLA QUI LA NUOVA CHIAVE
+            apiKey: "AIzaSyAWTZwciDJ6n8aCJzY8LMpanD2P4bB_4MU",
             authDomain: "giulietta-manutenzione.firebaseapp.com",
             projectId: "giulietta-manutenzione",
             storageBucket: "giulietta-manutenzione.firebasestorage.app",
@@ -219,34 +402,61 @@
         const AUTHORIZED_UID = 'EZMegj8MMGS8lDXviy4WxrQz6DX2';
 
         const DEFAULT_SETTINGS = {
-            currentKm: 62200,
+            currentKm: 65000,
+            kmPurchase: 65000,
             kmPerWeek: 650,
             dueSoonKm: 1500,
             dueSoonDays: 45,
-            carYear: 2012
+            carYear: 2019,
+            gplInstallKm: null,
+            gplInstallDate: '',
+            gplInstallCost: 1500,
+            gplSavingPerKm: 0.065,
+            tireSets: {
+                active: 'summer',
+                summerKm: 0,
+                winterKm: 0
+            }
         };
 
+        const DEFAULT_SPECS = [
+            { id: 1, label: "Olio Motore (Benzina / GPL)", value: "5W-40 ACEA C3 / Fiat 9.55535-S2 (Selenia Multipower Gas 5W-40) · 2,9–3,3 L" },
+            { id: 2, label: "Filtro Olio OEM", value: "55242758 (UFI / Mann)" },
+            { id: 3, label: "Filtro Aria OEM", value: "51854025 (Mann C 15 007)" },
+            { id: 4, label: "Filtro Abitacolo Carboni", value: "UFI 54.256.00" },
+            { id: 5, label: "Candele Accensione 1.4 T-Jet", value: "NGK IKR9J8 (20.000 km con GPL)" },
+            { id: 6, label: "Liquido Freni", value: "DOT 4 / Fiat 9.55597 (Brembo L 04 010 o DOT 4 LV)" },
+            { id: 7, label: "Liquido Raffreddamento", value: "Paraflu UP (Rosso OAT)" },
+            { id: 8, label: "Olio Cambio Manuale C635", value: "Tutela Transmission Gearforce 75W (~1,8–2,0 L)" },
+            { id: 9, label: "Sensore Posizione Frizione", value: "Mopar 50530554 (ref. errore OBD P0805)" }
+        ];
+
         const DEFAULT_ITEMS = [
-            { id: 1, area: "Motore", name: "Olio motore + filtro olio", libretto: "15.000 km / Max 1 anno", adoptedKm: 15000, adoptedMonths: 12, who: "Fai da te", active: true, type: "mandatory", notes: "Specifica Fiat 9.55535-S2 / ACEA C3 5W-40." },
-            { id: 2, area: "Motore", name: "Candele di accensione", libretto: "30.000 km", adoptedKm: 30000, adoptedMonths: 24, who: "Officina", active: true, type: "mandatory", notes: "Candele specifiche certificate 1.4 Turbo Benzina." },
-            { id: 3, area: "Motore", name: "Filtro aria motore", libretto: "30.000 km", adoptedKm: 30000, adoptedMonths: 24, who: "Fai da te", active: true, type: "mandatory", notes: "15k km in zone polverose." },
-            { id: 4, area: "Motore", name: "Filtro abitacolo / antipolline", libretto: "15.000 km / 1 anno", adoptedKm: 15000, adoptedMonths: 12, who: "Fai da te", active: true, type: "mandatory", notes: "Carboni attivi." },
-            { id: 5, area: "Distribuzione", name: "Cinghia distribuzione + Pompa Acqua", libretto: "120.000 km / 72 mesi", adoptedKm: 120000, adoptedMonths: 72, who: "Officina", active: true, type: "mandatory", notes: "Tassativo max 6 anni. Uso gravoso/polveroso: 60.000 km / 4 anni (48 mesi)." },
-            { id: 6, area: "Distribuzione", name: "Cinghia servizi / accessori", libretto: "120.000 km / 72 mesi", adoptedKm: 120000, adoptedMonths: 72, who: "Officina", active: true, type: "mandatory", notes: "Sostituire insieme alla distribuzione. Uso gravoso: 60.000 km / 4 anni." },
+            { id: 1, area: "Motore", name: "Olio motore + filtro olio", libretto: "15.000 km / Max 1 anno", adoptedKm: 15000, adoptedMonths: 12, who: "Fai da te", active: true, type: "mandatory", notes: "Specifica Fiat 9.55535-S2 / ACEA C3 5W-40 (Selenia Multipower Gas con GPL)." },
+            { id: 2, area: "Motore", name: "Candele di accensione", libretto: "30.000 km (20k GPL)", adoptedKm: 30000, gplAdoptedKm: 20000, adoptedMonths: 24, who: "Officina", active: true, type: "mandatory", notes: "NGK IKR9J8: con impianto GPL anticipare a 20.000 km." },
+            { id: 3, area: "Motore", name: "Filtro aria motore", libretto: "30.000 km", adoptedKm: 30000, adoptedMonths: 24, who: "Fai da te", active: true, type: "mandatory", notes: "Mann C 15 007 (15k km in zone polverose)." },
+            { id: 4, area: "Motore", name: "Filtro abitacolo / antipolline", libretto: "15.000 km / 1 anno", adoptedKm: 15000, adoptedMonths: 12, who: "Fai da te", active: true, type: "mandatory", notes: "Carboni attivi UFI 54.256.00." },
+            { id: 5, area: "Distribuzione", name: "Cinghia distribuzione + Pompa Acqua", libretto: "120.000 km / 72 mesi", adoptedKm: 120000, adoptedMonths: 72, who: "Officina", active: true, type: "mandatory", notes: "Tassativo max 6 anni. Uso gravoso/polveroso: 60.000 km / 48 mesi." },
+            { id: 6, area: "Distribuzione", name: "Cinghia servizi / accessori", libretto: "120.000 km / 72 mesi", adoptedKm: 120000, adoptedMonths: 72, who: "Officina", active: true, type: "mandatory", notes: "Sostituire insieme alla distribuzione." },
             { id: 7, area: "Liquidi", name: "Liquido raffreddamento (Paraflu UP)", libretto: "Ogni 4-5 anni", adoptedKm: 90000, adoptedMonths: 60, who: "Officina", active: true, type: "optional", notes: "Liquido rosso OAT." },
             { id: 8, area: "Liquidi", name: "Olio cambio manuale (C635)", libretto: "Non previsto", adoptedKm: 90000, adoptedMonths: 72, who: "Officina", active: true, type: "optional", notes: "Consigliato per longevità sincronizzatori." },
-            { id: 9, area: "Liquidi", name: "Liquido freni (DOT 4)", libretto: "24 mesi", adoptedKm: null, adoptedMonths: 24, who: "Officina", active: true, type: "mandatory", notes: "Sostituzione igroscopica a tempo." },
-            { id: 10, area: "Freni e ruote", name: "Pastiglie e dischi freno", libretto: "Ad ogni tagliando", adoptedKm: 15000, adoptedMonths: 12, who: "Fai da te", active: true, type: "mandatory", notes: "Verifica usura visiva." },
-            { id: 11, area: "Freni e ruote", name: "Inversione pneumatici", libretto: "15.000 km", adoptedKm: 15000, adoptedMonths: 12, who: "Fai da te", active: true, type: "optional", notes: "Controllo pressione a freddo." },
+            { id: 9, area: "Liquidi", name: "Liquido freni (DOT 4)", libretto: "24 mesi", adoptedKm: null, adoptedMonths: 24, who: "Officina", active: true, type: "mandatory", notes: "Sostituzione igroscopica a tempo (DOT 4 / LV)." },
+            { id: 10, area: "Freni e ruote", name: "Pastiglie e dischi freno", libretto: "Ad ogni tagliando", adoptedKm: 15000, adoptedMonths: 12, who: "Fai da te", active: false, type: "optional", notes: "Voce generica sostituita da Anteriori/Posteriori separati." },
+            { id: 17, area: "Freni e ruote", name: "Pastiglie e dischi freno ANTERIORI", libretto: "Controllo 15k / Sost. ~35k", adoptedKm: 35000, adoptedMonths: 24, who: "Fai da te", active: true, type: "mandatory", notes: "Verifica spessore pastiglie e scalino disco anteriore." },
+            { id: 18, area: "Freni e ruote", name: "Pastiglie e dischi freno POSTERIORI", libretto: "Controllo 15k / Sost. ~60k", adoptedKm: 60000, adoptedMonths: 36, who: "Fai da te", active: true, type: "mandatory", notes: "Per arretrare i pistoncini posteriori serve l'arretratore a vite." },
+            { id: 11, area: "Freni e ruote", name: "Inversione pneumatici", libretto: "15.000 km", adoptedKm: 15000, adoptedMonths: 12, who: "Fai da te", active: true, type: "optional", notes: "Controllo pressione a freddo e stato battistrada." },
             { id: 12, area: "Elettrico", name: "Batteria Start&Stop (EFB/AGM)", libretto: "Al bisogno", adoptedKm: null, adoptedMonths: 36, who: "Fai da te", active: true, type: "optional", notes: "Test carica annuale." },
             { id: 13, area: "Documenti", name: "Revisione Ministeriale", libretto: "Ogni 2 anni", adoptedKm: null, adoptedMonths: 24, who: "Centro Revisioni", active: true, type: "mandatory", notes: "Scadenza entro fine mese." },
-            { id: 14, area: "GPL", name: "Filtri impianto GPL", libretto: "15.000 km / 12 mesi", adoptedKm: 15000, adoptedMonths: 12, who: "Officina GPL", active: false, type: "mandatory", notes: "Attivare se presente impianto GPL." }
+            { id: 14, area: "GPL", name: "Filtri impianto GPL (fase liquida + gassosa)", libretto: "15.000 km / 12 mesi", adoptedKm: 15000, adoptedMonths: 12, who: "Officina GPL / Fai da te", active: false, type: "mandatory", notes: "Calcolato automaticamente dai km di installazione GPL." },
+            { id: 15, area: "GPL", name: "Sostituzione Bombola GPL (Scadenza 10 anni)", libretto: "120 mesi (ECE/ONU R67-01)", adoptedKm: null, adoptedMonths: 120, who: "Officina GPL", active: false, type: "mandatory", notes: "Scadenza legale decennale dalla data di installazione/collaudo." },
+            { id: 16, area: "GPL", name: "Marcia a benzina & Ricambio carburante", libretto: "3.000 km / 3 mesi", adoptedKm: 3000, adoptedMonths: 3, who: "Fai da te", active: false, type: "optional", notes: "Percorrere 15-20 km a benzina e mantenere 1/4–1/3 di serbatoio fresco." }
         ];
 
         let state = {
-            settings: { ...DEFAULT_SETTINGS },
-            items: DEFAULT_ITEMS,
-            logs: []
+            settings: JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),
+            items: JSON.parse(JSON.stringify(DEFAULT_ITEMS)),
+            logs: [],
+            specs: JSON.parse(JSON.stringify(DEFAULT_SPECS))
         };
 
         // ================= AUTENTICAZIONE E SICUREZZA =================
@@ -256,7 +466,7 @@
             const errorDiv = document.getElementById('login-error');
             const btn = document.getElementById('login-btn');
 
-            if(!email || !password) {
+            if (!email || !password) {
                 errorDiv.innerText = "Inserisci email e password.";
                 errorDiv.classList.remove('hidden');
                 return;
@@ -271,7 +481,7 @@
                     btn.innerText = "Accedi";
                     btn.disabled = false;
                 })
-                .catch((error) => {
+                .catch(() => {
                     errorDiv.innerText = "Credenziali errate o utente inesistente.";
                     errorDiv.classList.remove('hidden');
                     btn.innerText = "Accedi";
@@ -285,26 +495,60 @@
 
         let unsubscribeSnapshot = null;
 
-        // Ascolta lo stato di login in tempo reale
+        function mergeCloudState(cloudData) {
+            const mergedSettings = {
+                ...DEFAULT_SETTINGS,
+                ...(cloudData.settings || {}),
+                tireSets: {
+                    ...DEFAULT_SETTINGS.tireSets,
+                    ...((cloudData.settings && cloudData.settings.tireSets) || {})
+                }
+            };
+
+            let mergedItems = Array.isArray(cloudData.items) && cloudData.items.length > 0
+                ? [...cloudData.items]
+                : JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+
+            // Aggiunge in modo non distruttivo eventuali nuove voci di default (es. ID 15, 16, 17, 18)
+            const existingIds = new Set(mergedItems.map(i => i.id));
+            let addedNewDefaults = false;
+            DEFAULT_ITEMS.forEach(defItem => {
+                if (!existingIds.has(defItem.id)) {
+                    // Se GPL è già configurato, attiva subito le nuove voci GPL
+                    const shouldActivateGpl = defItem.area === 'GPL' && Boolean(mergedSettings.gplInstallKm);
+                    mergedItems.push({ ...defItem, active: shouldActivateGpl ? true : defItem.active });
+                    addedNewDefaults = true;
+                }
+            });
+
+            const mergedSpecs = Array.isArray(cloudData.specs) && cloudData.specs.length > 0
+                ? cloudData.specs
+                : JSON.parse(JSON.stringify(DEFAULT_SPECS));
+
+            state = {
+                settings: mergedSettings,
+                items: mergedItems,
+                logs: Array.isArray(cloudData.logs) ? cloudData.logs : [],
+                specs: mergedSpecs
+            };
+
+            if (addedNewDefaults || !cloudData.specs) {
+                syncToCloud();
+            }
+        }
+
         auth.onAuthStateChanged((user) => {
             const loginScreen = document.getElementById('login-screen');
             const appContainer = document.getElementById('app-container');
 
             if (user && user.uid === AUTHORIZED_UID) {
-                // Login riuscito e UID corretto
                 loginScreen.classList.add('hidden');
                 appContainer.classList.remove('hidden');
                 
-                // Avvia il download dei dati SOLO SE non è già in corso
                 if (!unsubscribeSnapshot) {
                     unsubscribeSnapshot = docRef.onSnapshot((doc) => {
                         if (doc.exists) {
-                            const cloudData = doc.data();
-                            state = {
-                                settings: { ...DEFAULT_SETTINGS, ...(cloudData.settings || {}) },
-                                items: cloudData.items || DEFAULT_ITEMS,
-                                logs: cloudData.logs || []
-                            };
+                            mergeCloudState(doc.data());
                             updateSyncBadge(true);
                         } else {
                             syncToCloud();
@@ -316,7 +560,6 @@
                     });
                 }
             } else {
-                // Non loggato o UID errato
                 if (user) {
                     alert("Accesso negato: questo account non è autorizzato.");
                     auth.signOut();
@@ -324,7 +567,7 @@
                 loginScreen.classList.remove('hidden');
                 appContainer.classList.add('hidden');
                 if (unsubscribeSnapshot) {
-                    unsubscribeSnapshot(); // Sgancia il database quando ti disconnetti
+                    unsubscribeSnapshot();
                     unsubscribeSnapshot = null;
                 }
             }
@@ -333,11 +576,17 @@
         // ================= UTILS =================
         function escapeHtml(str) {
             return String(str ?? '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
+                .replace(/&/g, '&')
+                .replace(/</g, '<')
+                .replace(/>/g, '>')
+                .replace(/"/g, '"')
+                .replace(/'/g, ''');
+        }
+
+        function addMonths(dateObj, months) {
+            const d = new Date(dateObj.getTime());
+            d.setMonth(d.getMonth() + Number(months));
+            return d;
         }
 
         function syncToCloud() {
@@ -355,13 +604,13 @@
             const badge = document.getElementById('sync-status');
             const text = document.getElementById('sync-text');
             if (isOnline === true) {
-                badge.className = "w-2 h-2 rounded-full bg-emerald-500 inline-block";
+                badge.className = "w-2 h-2 rounded-full bg-emerald-500 inline-block shrink-0";
                 text.innerText = "Sincronizzato Cloud";
             } else if (isOnline === false) {
-                badge.className = "w-2 h-2 rounded-full bg-red-500 inline-block";
+                badge.className = "w-2 h-2 rounded-full bg-red-500 inline-block shrink-0";
                 text.innerText = "Errore Connessione";
             } else {
-                badge.className = "w-2 h-2 rounded-full bg-amber-500 animate-pulse inline-block";
+                badge.className = "w-2 h-2 rounded-full bg-amber-500 animate-pulse inline-block shrink-0";
                 text.innerText = "Salvataggio...";
             }
         }
@@ -370,15 +619,93 @@
             document.getElementById('log-date').valueAsDate = new Date();
         });
 
+        function applyKmDeltaToTires(oldKm, newKm) {
+            const delta = Number(newKm) - Number(oldKm);
+            if (delta > 0 && state.settings.tireSets) {
+                if (state.settings.tireSets.active === 'winter') {
+                    state.settings.tireSets.winterKm = (Number(state.settings.tireSets.winterKm) || 0) + delta;
+                } else {
+                    state.settings.tireSets.summerKm = (Number(state.settings.tireSets.summerKm) || 0) + delta;
+                }
+            }
+        }
+
         function updateUI() {
-            const currentKm = state.settings.currentKm || 0;
+            const s = state.settings;
+            const currentKm = s.currentKm || 0;
             document.getElementById('header-km-display').innerText = `${currentKm.toLocaleString('it-IT')} km`;
+            
+            // Settings inputs
             document.getElementById('setting-current-km').value = currentKm;
-            document.getElementById('setting-km-week').value = state.settings.kmPerWeek || 650;
-            document.getElementById('setting-car-year').value = state.settings.carYear || '';
+            document.getElementById('setting-km-purchase').value = s.kmPurchase || '';
+            document.getElementById('setting-km-week').value = s.kmPerWeek || 650;
+            document.getElementById('setting-car-year').value = s.carYear || '';
+
+            document.getElementById('setting-gpl-km').value = s.gplInstallKm || '';
+            document.getElementById('setting-gpl-date').value = s.gplInstallDate || '';
+            document.getElementById('setting-gpl-cost').value = s.gplInstallCost ?? '';
+            document.getElementById('setting-gpl-saving').value = s.gplSavingPerKm ?? 0.065;
+
+            const tires = s.tireSets || { active: 'summer', summerKm: 0, winterKm: 0 };
+            document.getElementById('setting-tire-active').value = tires.active || 'summer';
+            document.getElementById('setting-tire-summer').value = tires.summerKm || 0;
+            document.getElementById('setting-tire-winter').value = tires.winterKm || 0;
+
+            const tireBadge = document.getElementById('tire-active-badge');
+            if (tires.active === 'winter') {
+                tireBadge.innerText = '❄️ Invernali';
+                tireBadge.className = 'font-bold px-2 py-0.5 rounded-md bg-sky-900/50 border border-sky-700/60 text-sky-300 text-[11px] transition';
+            } else {
+                tireBadge.innerText = '☀️ Estive';
+                tireBadge.className = 'font-bold px-2 py-0.5 rounded-md bg-amber-900/50 border border-amber-700/60 text-amber-300 text-[11px] transition';
+            }
+            document.getElementById('tire-summer-km').innerText = Number(tires.summerKm || 0).toLocaleString('it-IT');
+            document.getElementById('tire-winter-km').innerText = Number(tires.winterKm || 0).toLocaleString('it-IT');
+
+            renderGplCard();
             renderPlan();
             renderLogs();
+            renderSpecs();
             populateLogSelect();
+        }
+
+        function renderGplCard() {
+            const card = document.getElementById('gpl-amortization-card');
+            const gplKm = Number(state.settings.gplInstallKm);
+            const currentKm = Number(state.settings.currentKm) || 0;
+
+            if (!gplKm || gplKm <= 0) {
+                card.classList.add('hidden');
+                return;
+            }
+
+            card.classList.remove('hidden');
+            const kmOnGas = Math.max(0, currentKm - gplKm);
+            const installCost = Number(state.settings.gplInstallCost) || 0;
+            const savingPerKm = Number(state.settings.gplSavingPerKm) || 0.065;
+            const savedEur = kmOnGas * savingPerKm;
+
+            document.getElementById('gpl-km-done').innerText = `${kmOnGas.toLocaleString('it-IT')} km a gas`;
+
+            const breakevenBox = document.getElementById('gpl-breakeven-box');
+            if (installCost > 0) {
+                breakevenBox.classList.remove('hidden');
+                const pct = Math.min(100, Math.round((savedEur / installCost) * 100));
+                const remainingEur = Math.max(0, installCost - savedEur);
+                const remainingKm = savingPerKm > 0 ? Math.ceil(remainingEur / savingPerKm) : 0;
+
+                document.getElementById('gpl-saved-eur').innerText = `€ ${savedEur.toFixed(0)}`;
+                document.getElementById('gpl-target-eur').innerText = `€ ${installCost.toFixed(0)}`;
+                document.getElementById('gpl-progress-pct').innerText = `${pct}%`;
+                document.getElementById('gpl-progress-bar').style.width = `${pct}%`;
+                document.getElementById('gpl-progress-bar').className = `${pct >= 100 ? 'bg-emerald-400' : 'bg-amber-400'} h-2 rounded-full transition-all duration-300`;
+
+                document.getElementById('gpl-remaining-text').innerText = pct >= 100
+                    ? `Impianto ammortizzato! Risparmio netto: +€ ${(savedEur - installCost).toFixed(0)}`
+                    : `Mancano ~${remainingKm.toLocaleString('it-IT')} km al pareggio`;
+            } else {
+                breakevenBox.classList.add('hidden');
+            }
         }
 
         function switchTab(tab) {
@@ -396,51 +723,96 @@
         }
 
         function computeItemStatus(item) {
-            if (!item || !item.active) return { status: 'INATTIVO', label: 'INATTIVO', color: 'slate', priority: 5, lastKm: null, nextKm: null, nextDate: null, kmMissing: null };
+            if (!item || !item.active) {
+                return { status: 'INATTIVO', label: 'DISATTIVATO', color: 'slate', priority: 5, lastKm: null, nextKm: null, nextDate: null, kmMissing: null, estDateFromKm: null, effectiveAdoptedKm: item?.adoptedKm || null, isGplAdapted: false };
+            }
+
+            const hasGpl = Boolean(state.settings.gplInstallKm && Number(state.settings.gplInstallKm) > 0);
+            const isGplAdapted = Boolean(hasGpl && (item.gplAdoptedKm || item.id === 2));
+            const effectiveAdoptedKm = isGplAdapted ? Number(item.gplAdoptedKm || 20000) : (item.adoptedKm ? Number(item.adoptedKm) : null);
 
             const itemLogs = state.logs.filter(l => l.itemName === item.name);
             const lastKm = itemLogs.length ? Math.max(...itemLogs.map(l => Number(l.km) || 0)) : null;
-            const lastDate = itemLogs.length ? Math.max(...itemLogs.map(l => new Date(l.date).getTime() || 0)) : null;
-            const currentKm = state.settings.currentKm || 0;
-            const now = new Date().getTime();
+            const lastDateMs = itemLogs.length ? Math.max(...itemLogs.map(l => new Date(l.date).getTime() || 0)) : null;
+            const currentKm = Number(state.settings.currentKm) || 0;
+            const now = Date.now();
 
-            // LOGICA PER INTERVENTI MAI ESEGUITI
-            if (lastKm === null && lastDate === null) {
-                let isKmScaduto = item.adoptedKm && currentKm >= item.adoptedKm;
+            // Se è un intervento area GPL senza log ma con gplInstallKm/Date impostati, usa l'installazione come baseline
+            const isGplItemWithBaseline = item.area === 'GPL' && lastKm === null && lastDateMs === null && (hasGpl || state.settings.gplInstallDate);
+
+            if (isGplItemWithBaseline) {
+                const baseKm = hasGpl ? Number(state.settings.gplInstallKm) : null;
+                const baseDate = state.settings.gplInstallDate ? new Date(state.settings.gplInstallDate) : null;
+
+                const nextKm = (baseKm !== null && effectiveAdoptedKm) ? baseKm + effectiveAdoptedKm : null;
+                const nextDateFromTime = (baseDate !== null && item.adoptedMonths) ? addMonths(baseDate, item.adoptedMonths) : null;
+                const kmMissing = nextKm !== null ? nextKm - currentKm : null;
+
+                let estDateFromKm = null;
+                if (kmMissing !== null && kmMissing > 0 && state.settings.kmPerWeek > 0) {
+                    const daysLeft = (kmMissing / Number(state.settings.kmPerWeek)) * 7;
+                    estDateFromKm = new Date(now + daysLeft * 86400000);
+                }
+
+                const isScaduto = (kmMissing !== null && kmMissing <= 0) || (nextDateFromTime !== null && nextDateFromTime.getTime() <= now);
+                const isInScadenza = !isScaduto && ((kmMissing !== null && kmMissing <= (state.settings.dueSoonKm || 1500)) || (nextDateFromTime !== null && (nextDateFromTime.getTime() - now) <= ((state.settings.dueSoonDays || 45) * 86400000)));
+
+                if (isScaduto) return { status: 'SCADUTO', label: 'SCADUTO', color: 'red', priority: 1, lastKm: baseKm, baselineTag: 'Install. GPL', nextKm, nextDate: nextDateFromTime, kmMissing, estDateFromKm, effectiveAdoptedKm, isGplAdapted };
+                if (isInScadenza) return { status: 'IN_SCADENZA', label: 'IN SCADENZA', color: 'amber', priority: 2, lastKm: baseKm, baselineTag: 'Install. GPL', nextKm, nextDate: nextDateFromTime, kmMissing, estDateFromKm, effectiveAdoptedKm, isGplAdapted };
+                return { status: 'OK', label: 'REGOLARE', color: 'emerald', priority: 4, lastKm: baseKm, baselineTag: 'Install. GPL', nextKm, nextDate: nextDateFromTime, kmMissing, estDateFromKm, effectiveAdoptedKm, isGplAdapted };
+            }
+
+            // LOGICA PER INTERVENTI MAI ESEGUITI (non GPL con baseline)
+            if (lastKm === null && lastDateMs === null) {
+                const isKmScaduto = effectiveAdoptedKm && currentKm >= effectiveAdoptedKm;
                 let isTimeScaduto = false;
                 let nextDate = null;
 
                 if (item.adoptedMonths && state.settings.carYear) {
-                    const carAgeMonths = (new Date().getFullYear() - state.settings.carYear) * 12 + new Date().getMonth();
-                    if (carAgeMonths >= item.adoptedMonths) {
+                    const carStartDate = new Date(Number(state.settings.carYear), 0, 1);
+                    nextDate = addMonths(carStartDate, item.adoptedMonths);
+                    if (nextDate.getTime() <= now) {
                         isTimeScaduto = true;
                     }
-                    nextDate = new Date(state.settings.carYear + (item.adoptedMonths / 12), 0, 1); 
+                }
+
+                const kmMissing = effectiveAdoptedKm ? effectiveAdoptedKm - currentKm : null;
+                let estDateFromKm = null;
+                if (kmMissing !== null && kmMissing > 0 && state.settings.kmPerWeek > 0) {
+                    const daysLeft = (kmMissing / Number(state.settings.kmPerWeek)) * 7;
+                    estDateFromKm = new Date(now + daysLeft * 86400000);
                 }
 
                 if (isKmScaduto || isTimeScaduto) {
-                    return { 
-                        status: 'MAI_ESEGUITO_SCADUTO', label: 'DA FARE (SCADUTO)', color: 'red', priority: 0, 
-                        lastKm: null, nextKm: item.adoptedKm, nextDate: nextDate, kmMissing: item.adoptedKm ? item.adoptedKm - currentKm : null 
+                    return {
+                        status: 'MAI_ESEGUITO_SCADUTO', label: 'DA FARE (SCADUTO)', color: 'red', priority: 0,
+                        lastKm: null, nextKm: effectiveAdoptedKm, nextDate, kmMissing, estDateFromKm, effectiveAdoptedKm, isGplAdapted
                     };
                 }
-                return { 
-                    status: 'DA_VERIFICARE', label: 'MAI FATTO', color: 'blue', priority: 3, 
-                    lastKm: null, nextKm: item.adoptedKm, nextDate: nextDate, kmMissing: item.adoptedKm ? item.adoptedKm - currentKm : null 
+                return {
+                    status: 'DA_VERIFICARE', label: 'MAI FATTO', color: 'blue', priority: 3,
+                    lastKm: null, nextKm: effectiveAdoptedKm, nextDate, kmMissing, estDateFromKm, effectiveAdoptedKm, isGplAdapted
                 };
             }
 
-            const nextKm = (lastKm !== null && item.adoptedKm) ? lastKm + Number(item.adoptedKm) : null;
-            const nextDateFromTime = (lastDate !== null && item.adoptedMonths) ? new Date(lastDate + (Number(item.adoptedMonths) * 30.4375 * 24 * 60 * 60 * 1000)) : null;
+            // LOGICA CON LOG ESISTENTE
+            const nextKm = (lastKm !== null && effectiveAdoptedKm) ? lastKm + effectiveAdoptedKm : null;
+            const nextDateFromTime = (lastDateMs !== null && item.adoptedMonths) ? addMonths(new Date(lastDateMs), item.adoptedMonths) : null;
             const kmMissing = nextKm !== null ? nextKm - currentKm : null;
 
-            let isScaduto = (kmMissing !== null && kmMissing <= 0) || (nextDateFromTime !== null && nextDateFromTime.getTime() <= now);
-            let isInScadenza = !isScaduto && ((kmMissing !== null && kmMissing <= (state.settings.dueSoonKm || 1500)) || (nextDateFromTime !== null && (nextDateFromTime.getTime() - now) <= ((state.settings.dueSoonDays || 45) * 86400000)));
+            let estDateFromKm = null;
+            if (kmMissing !== null && kmMissing > 0 && state.settings.kmPerWeek > 0) {
+                const daysLeft = (kmMissing / Number(state.settings.kmPerWeek)) * 7;
+                estDateFromKm = new Date(now + daysLeft * 86400000);
+            }
 
-            if (isScaduto) return { status: 'SCADUTO', label: 'SCADUTO', color: 'red', priority: 1, lastKm, nextKm, nextDate: nextDateFromTime, kmMissing };
-            if (isInScadenza) return { status: 'IN_SCADENZA', label: 'IN SCADENZA', color: 'amber', priority: 2, lastKm, nextKm, nextDate: nextDateFromTime, kmMissing };
+            const isScaduto = (kmMissing !== null && kmMissing <= 0) || (nextDateFromTime !== null && nextDateFromTime.getTime() <= now);
+            const isInScadenza = !isScaduto && ((kmMissing !== null && kmMissing <= (state.settings.dueSoonKm || 1500)) || (nextDateFromTime !== null && (nextDateFromTime.getTime() - now) <= ((state.settings.dueSoonDays || 45) * 86400000)));
 
-            return { status: 'OK', label: 'REGOLARE', color: 'emerald', priority: 4, lastKm, nextKm, nextDate: nextDateFromTime, kmMissing };
+            if (isScaduto) return { status: 'SCADUTO', label: 'SCADUTO', color: 'red', priority: 1, lastKm, nextKm, nextDate: nextDateFromTime, kmMissing, estDateFromKm, effectiveAdoptedKm, isGplAdapted };
+            if (isInScadenza) return { status: 'IN_SCADENZA', label: 'IN SCADENZA', color: 'amber', priority: 2, lastKm, nextKm, nextDate: nextDateFromTime, kmMissing, estDateFromKm, effectiveAdoptedKm, isGplAdapted };
+
+            return { status: 'OK', label: 'REGOLARE', color: 'emerald', priority: 4, lastKm, nextKm, nextDate: nextDateFromTime, kmMissing, estDateFromKm, effectiveAdoptedKm, isGplAdapted };
         }
 
         function renderPlan() {
@@ -450,20 +822,23 @@
             const statusFilter = document.getElementById('filter-status').value;
             const typeFilter = document.getElementById('filter-type').value;
 
-            let counts = { SCADUTO: 0, IN_SCADENZA: 0, OK: 0 };
+            let counts = { SCADUTO: 0, IN_SCADENZA: 0, OK: 0, MAI_FATTO: 0 };
             
             const computedList = state.items.map(item => {
                 const comp = computeItemStatus(item);
-                if (comp.status === 'SCADUTO' || comp.status === 'MAI_ESEGUITO_SCADUTO') counts.SCADUTO++;
-                else if (comp.status === 'IN_SCADENZA') counts.IN_SCADENZA++;
-                else if (comp.status === 'OK' || comp.status === 'DA_VERIFICARE') counts.OK++;
-                
+                if (item.active) {
+                    if (comp.status === 'SCADUTO' || comp.status === 'MAI_ESEGUITO_SCADUTO') counts.SCADUTO++;
+                    else if (comp.status === 'IN_SCADENZA') counts.IN_SCADENZA++;
+                    else if (comp.status === 'OK') counts.OK++;
+                    else if (comp.status === 'DA_VERIFICARE') counts.MAI_FATTO++;
+                }
                 return { item, comp };
             }).sort((a, b) => a.comp.priority - b.comp.priority);
 
             document.getElementById('cnt-scaduto').innerText = counts.SCADUTO;
             document.getElementById('cnt-scadenza').innerText = counts.IN_SCADENZA;
             document.getElementById('cnt-ok').innerText = counts.OK;
+            document.getElementById('cnt-maifatto').innerText = counts.MAI_FATTO;
 
             container.innerHTML = '';
             
@@ -471,11 +846,15 @@
                 if (areaFilter !== 'ALL' && item.area !== areaFilter) return;
                 if (typeFilter !== 'ALL' && item.type !== typeFilter) return;
                 
-                const isDone = comp.status === 'OK';
-                const isTodo = ['SCADUTO', 'IN_SCADENZA', 'MAI_ESEGUITO_SCADUTO', 'DA_VERIFICARE'].includes(comp.status);
-                
-                if (statusFilter === 'TO_DO' && !isTodo) return;
-                if (statusFilter === 'DONE' && !isDone) return;
+                // Filtro stato allineato ai contatori
+                if (statusFilter === 'INACTIVE') {
+                    if (item.active) return;
+                } else {
+                    if (!item.active) return; // Nasconde i disattivati nelle viste attive
+                    if (statusFilter === 'TO_DO' && !['SCADUTO', 'IN_SCADENZA', 'MAI_ESEGUITO_SCADUTO', 'DA_VERIFICARE'].includes(comp.status)) return;
+                    if (statusFilter === 'DONE' && comp.status !== 'OK') return;
+                    if (statusFilter === 'NEVER_DONE' && !['DA_VERIFICARE', 'MAI_ESEGUITO_SCADUTO'].includes(comp.status)) return;
+                }
 
                 const nameText = (item.name || '').toLowerCase();
                 const notesText = (item.notes || '').toLowerCase();
@@ -489,7 +868,6 @@
                     slate: 'bg-slate-800 text-slate-500 border-slate-700'
                 };
 
-                const safeNameForOnclick = String(item.name || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
                 const hasKmMissing = comp.kmMissing !== null && comp.kmMissing !== undefined && !isNaN(comp.kmMissing);
 
                 let nextScadenzaStr = '—';
@@ -501,46 +879,150 @@
                     nextScadenzaStr = `<span class="text-amber-400">📅 ${comp.nextDate.toLocaleDateString('it-IT')}</span>`;
                 }
 
+                let estDateSubtext = '';
+                if (hasKmMissing && comp.kmMissing > 0 && comp.estDateFromKm) {
+                    const daysLeft = Math.max(1, Math.round((comp.estDateFromKm.getTime() - Date.now()) / 86400000));
+                    estDateSubtext = `<span class="text-[10px] text-slate-400 font-normal ml-1">(~${daysLeft} gg · ${comp.estDateFromKm.toLocaleDateString('it-IT')})</span>`;
+                }
+
                 const typeLabel = item.type === 'mandatory' 
                     ? '<span class="ml-1 text-[8px] font-bold text-red-200 bg-red-900/50 px-1 py-0.5 rounded border border-red-700/50 uppercase">Fondamentale</span>'
                     : '<span class="ml-1 text-[8px] font-bold text-slate-300 bg-slate-700/50 px-1 py-0.5 rounded border border-slate-600/50 uppercase">Facoltativo</span>';
 
+                const gplBadge = comp.isGplAdapted
+                    ? '<span class="ml-1 text-[8px] font-bold text-emerald-200 bg-emerald-900/60 px-1 py-0.5 rounded border border-emerald-700/60 uppercase">GPL 20k</span>'
+                    : '';
+
+                const lastKmDisplay = comp.lastKm !== null
+                    ? `${comp.lastKm.toLocaleString('it-IT')} km${comp.baselineTag ? ` <span class="text-[9px] text-emerald-400">(${comp.baselineTag})</span>` : ''}`
+                    : 'Non registrato';
+
                 const card = document.createElement('div');
                 const isRed = comp.status === 'SCADUTO' || comp.status === 'MAI_ESEGUITO_SCADUTO';
-                card.className = `bg-slate-800 border ${isRed ? 'border-red-800/80' : 'border-slate-700'} rounded-xl p-3 shadow-sm space-y-2`;
+                card.className = `bg-slate-800 border ${isRed ? 'border-red-800/80' : 'border-slate-700'} ${!item.active ? 'opacity-65' : ''} rounded-xl p-3 shadow-sm space-y-2`;
                 
                 card.innerHTML = `
                     <div class="flex items-start justify-between gap-2">
                         <div>
                             <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">${escapeHtml(item.area || '')}</span>
-                            ${typeLabel}
+                            ${typeLabel}${gplBadge}
                             <h4 class="font-bold text-sm text-slate-100 leading-tight mt-0.5">${escapeHtml(item.name || '')}</h4>
                         </div>
-                        <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md border ${badgeColors[comp.color] || badgeColors.slate}">${comp.label}</span>
+                        <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md border shrink-0 ${badgeColors[comp.color] || badgeColors.slate}">${comp.label}</span>
                     </div>
                     <div class="text-xs text-slate-300 grid grid-cols-2 gap-x-2 gap-y-1 bg-slate-900/60 p-2 rounded-lg">
-                        <div><span class="text-slate-500 text-[10px]">Ultimo Eseguito:</span><br><span class="font-mono font-semibold">${comp.lastKm ? comp.lastKm.toLocaleString('it-IT') + ' km' : 'Non registrato'}</span></div>
+                        <div><span class="text-slate-500 text-[10px]">Riferimento / Ultimo:</span><br><span class="font-mono font-semibold">${lastKmDisplay}</span></div>
                         <div><span class="text-slate-500 text-[10px]">Prossima Scadenza:</span><br><span class="font-mono font-semibold">${nextScadenzaStr}</span></div>
                         ${hasKmMissing ? `
-                            <div class="col-span-2 pt-1 border-t border-slate-800 flex justify-between items-center text-[11px]">
+                            <div class="col-span-2 pt-1 border-t border-slate-800 flex flex-wrap justify-between items-center text-[11px] gap-1">
                                 <span class="text-slate-400">Residuo:</span>
                                 <span class="font-mono font-bold ${comp.kmMissing < 0 ? 'text-red-400' : 'text-amber-400'}">
-                                    ${comp.kmMissing < 0 ? `Superato di ${Math.abs(comp.kmMissing).toLocaleString('it-IT')} km` : `${comp.kmMissing.toLocaleString('it-IT')} km rimasti`}
+                                    ${comp.kmMissing < 0 ? `Superato di ${Math.abs(comp.kmMissing).toLocaleString('it-IT')} km` : `${comp.kmMissing.toLocaleString('it-IT')} km rimasti`}${estDateSubtext}
                                 </span>
                             </div>` : ''}
                     </div>
                     ${item.notes ? `<p class="text-[11px] text-slate-400 italic">${escapeHtml(item.notes)}</p>` : ''}
-                    <div class="flex justify-end pt-1">
-                        <button onclick="quickLog('${safeNameForOnclick}')" class="text-[11px] bg-slate-700 hover:bg-slate-600 text-slate-200 px-2.5 py-1 rounded-md font-semibold transition">✏️ Registra Esecuzione</button>
+                    <div class="flex justify-between items-center pt-1 gap-2">
+                        <div class="flex items-center gap-1.5">
+                            <button data-id="${item.id}" onclick="toggleItemActive(Number(this.dataset.id))" class="text-[10px] bg-slate-900/80 hover:bg-slate-700 text-slate-400 hover:text-slate-200 border border-slate-700 px-2 py-1 rounded-md transition">
+                                ${item.active ? '⏸ Disattiva' : '▶️ Attiva'}
+                            </button>
+                            ${item.isCustom ? `<button data-id="${item.id}" onclick="deleteCustomItem(Number(this.dataset.id))" class="text-[10px] bg-red-950/50 hover:bg-red-900/60 text-red-300 border border-red-800/50 px-2 py-1 rounded-md transition">🗑️</button>` : ''}
+                        </div>
+                        <button data-name="${escapeHtml(item.name || '')}" onclick="quickLog(this.dataset.name)" class="text-[11px] bg-slate-700 hover:bg-slate-600 text-slate-200 px-2.5 py-1 rounded-md font-semibold transition">✏️ Registra Esecuzione</button>
                     </div>
                 `;
                 container.appendChild(card);
             });
+
+            if (container.innerHTML === '') {
+                container.innerHTML = `<div class="text-center py-8 text-slate-500 text-xs">Nessun intervento corrisponde ai filtri selezionati.</div>`;
+            }
+        }
+
+        function toggleItemActive(id) {
+            const target = state.items.find(i => i.id === id);
+            if (target) {
+                target.active = !target.active;
+                syncToCloud();
+            }
+        }
+
+        function deleteCustomItem(id) {
+            if (confirm('Eliminare questa voce personalizzata dal piano?')) {
+                state.items = state.items.filter(i => i.id !== id);
+                syncToCloud();
+            }
+        }
+
+        function toggleNewItemPanel() {
+            document.getElementById('new-item-panel').classList.toggle('hidden');
+        }
+
+        function handleAddNewItem(e) {
+            e.preventDefault();
+            const kmVal = document.getElementById('new-item-km').value;
+            const monthsVal = document.getElementById('new-item-months').value;
+
+            const newItem = {
+                id: Date.now(),
+                area: document.getElementById('new-item-area').value,
+                name: document.getElementById('new-item-name').value.trim(),
+                libretto: `${kmVal ? Number(kmVal).toLocaleString('it-IT') + ' km' : ''}${kmVal && monthsVal ? ' / ' : ''}${monthsVal ? monthsVal + ' mesi' : ''}` || 'Personalizzato',
+                adoptedKm: kmVal ? Number(kmVal) : null,
+                adoptedMonths: monthsVal ? Number(monthsVal) : null,
+                who: document.getElementById('new-item-who').value.trim() || 'Fai da te',
+                active: true,
+                type: document.getElementById('new-item-type').value,
+                notes: document.getElementById('new-item-notes').value.trim(),
+                isCustom: true
+            };
+
+            state.items.push(newItem);
+            syncToCloud();
+            e.target.reset();
+            toggleNewItemPanel();
         }
 
         function renderLogs() {
             const container = document.getElementById('logs-list-container');
             container.innerHTML = '';
+
+            // Calcolo Cruscotto Costi
+            const currentYear = new Date().getFullYear();
+            document.getElementById('logs-current-year-lbl').innerText = currentYear;
+
+            let totalCost = 0;
+            let yearCost = 0;
+            let diyCost = 0;
+            let shopCost = 0;
+
+            state.logs.forEach(l => {
+                const c = Number(l.cost) || 0;
+                totalCost += c;
+                if (l.date && new Date(l.date).getFullYear() === currentYear) {
+                    yearCost += c;
+                }
+                const whoStr = (l.doneBy || '').toLowerCase();
+                if (whoStr.includes('fai da te') || whoStr.includes('io') || whoStr.includes('papà')) {
+                    diyCost += c;
+                } else if (c > 0) {
+                    shopCost += c;
+                }
+            });
+
+            document.getElementById('logs-cost-year').innerText = `€ ${yearCost.toFixed(2)}`;
+            document.getElementById('logs-cost-total').innerText = `€ ${totalCost.toFixed(2)}`;
+
+            const kmDriven = (Number(state.settings.currentKm) || 0) - (Number(state.settings.kmPurchase) || 0);
+            document.getElementById('logs-cost-per-km').innerText = (kmDriven > 0 && totalCost > 0)
+                ? `€ ${(totalCost / kmDriven).toFixed(3)}/km`
+                : '—';
+
+            document.getElementById('logs-cost-split').innerText = totalCost > 0
+                ? `Fai da te: € ${diyCost.toFixed(2)} · Officina/Altro: € ${shopCost.toFixed(2)}`
+                : 'Registra i costi degli interventi per visualizzare il TCO manutenzione.';
+
             if (state.logs.length === 0) {
                 container.innerHTML = `<div class="text-center py-6 text-slate-500 text-xs">Nessun intervento a registro.</div>`;
                 return;
@@ -591,18 +1073,22 @@
 
         function handleAddLog(e) {
             e.preventDefault();
+            const logKm = Number(document.getElementById('log-km').value);
             const newLog = {
                 id: Date.now(),
                 itemName: document.getElementById('log-item-name').value,
                 date: document.getElementById('log-date').value,
-                km: Number(document.getElementById('log-km').value),
+                km: logKm,
                 doneBy: document.getElementById('log-who').value,
                 cost: document.getElementById('log-cost').value ? Number(document.getElementById('log-cost').value) : null,
                 notes: document.getElementById('log-notes').value
             };
 
             state.logs.push(newLog);
-            if (newLog.km > state.settings.currentKm) state.settings.currentKm = newLog.km;
+            if (logKm > state.settings.currentKm) {
+                applyKmDeltaToTires(state.settings.currentKm, logKm);
+                state.settings.currentKm = logKm;
+            }
 
             syncToCloud();
             document.getElementById('log-notes').value = '';
@@ -620,17 +1106,99 @@
         function updateCurrentKm() {
             const val = Number(document.getElementById('setting-current-km').value);
             if (!isNaN(val) && val >= 0) {
+                applyKmDeltaToTires(state.settings.currentKm, val);
                 state.settings.currentKm = val;
                 syncToCloud();
             }
         }
 
         function saveSettingsFromForm() {
+            const prevGplKm = state.settings.gplInstallKm;
+            const gplKmRaw = document.getElementById('setting-gpl-km').value;
+            const newGplKm = gplKmRaw ? Number(gplKmRaw) : null;
+
+            state.settings.kmPurchase = Number(document.getElementById('setting-km-purchase').value) || 0;
             state.settings.kmPerWeek = Number(document.getElementById('setting-km-week').value) || 650;
             state.settings.carYear = Number(document.getElementById('setting-car-year').value) || null;
+
+            state.settings.gplInstallKm = newGplKm;
+            state.settings.gplInstallDate = document.getElementById('setting-gpl-date').value || '';
+            state.settings.gplInstallCost = document.getElementById('setting-gpl-cost').value !== '' ? Number(document.getElementById('setting-gpl-cost').value) : 0;
+            state.settings.gplSavingPerKm = document.getElementById('setting-gpl-saving').value !== '' ? Number(document.getElementById('setting-gpl-saving').value) : 0.065;
+
+            // Se l'utente inserisce per la prima volta i km di installazione GPL, attiva in automatico le voci GPL
+            if (!prevGplKm && newGplKm) {
+                state.items.forEach(item => {
+                    if (item.area === 'GPL') item.active = true;
+                });
+            }
+
             syncToCloud();
         }
 
+        function saveTireSettings() {
+            state.settings.tireSets = {
+                active: document.getElementById('setting-tire-active').value,
+                summerKm: Number(document.getElementById('setting-tire-summer').value) || 0,
+                winterKm: Number(document.getElementById('setting-tire-winter').value) || 0
+            };
+            syncToCloud();
+        }
+
+        function quickSwitchTires() {
+            if (!state.settings.tireSets) {
+                state.settings.tireSets = { active: 'summer', summerKm: 0, winterKm: 0 };
+            }
+            state.settings.tireSets.active = state.settings.tireSets.active === 'summer' ? 'winter' : 'summer';
+            syncToCloud();
+        }
+
+        // ================= MODALE RICAMBI & SPECIFICHE =================
+        function toggleSpecsModal(show) {
+            const modal = document.getElementById('specs-modal');
+            if (show) {
+                renderSpecs();
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        function renderSpecs() {
+            const container = document.getElementById('specs-list-container');
+            container.innerHTML = '';
+            (state.specs || []).forEach(spec => {
+                const row = document.createElement('div');
+                row.className = 'bg-slate-900/80 border border-slate-700 rounded-xl p-2.5 flex items-start justify-between gap-2 text-xs';
+                row.innerHTML = `
+                    <div>
+                        <div class="text-[10px] font-bold text-amber-400 uppercase">${escapeHtml(spec.label)}</div>
+                        <div class="text-slate-200 font-mono text-[11px] mt-0.5">${escapeHtml(spec.value)}</div>
+                    </div>
+                    <button data-id="${spec.id}" onclick="deleteSpecRow(Number(this.dataset.id))" class="text-slate-500 hover:text-red-400 text-xs px-1">✕</button>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        function addSpecRow() {
+            const label = document.getElementById('spec-new-label').value.trim();
+            const value = document.getElementById('spec-new-value').value.trim();
+            if (!label || !value) return;
+
+            if (!Array.isArray(state.specs)) state.specs = [];
+            state.specs.push({ id: Date.now(), label, value });
+            document.getElementById('spec-new-label').value = '';
+            document.getElementById('spec-new-value').value = '';
+            syncToCloud();
+        }
+
+        function deleteSpecRow(id) {
+            state.specs = (state.specs || []).filter(s => s.id !== id);
+            syncToCloud();
+        }
+
+        // ================= EXPORT / IMPORT =================
         function exportCSV() {
             if (state.logs.length === 0) return alert('Registro vuoto.');
             const esc = s => `"${String(s || '').replace(/"/g, '""')}"`;
@@ -643,6 +1211,33 @@
 
         function exportJSON() {
             downloadFile(JSON.stringify(state, null, 2), 'giulietta_cloud_backup.json', 'application/json');
+        }
+
+        function importJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.items) || !Array.isArray(parsed.logs)) {
+                        alert('❌ File JSON non valido: struttura non riconosciuta.');
+                        return;
+                    }
+                    if (confirm(`Vuoi ripristinare questo backup (${parsed.logs.length} interventi a registro) sovrascrivendo i dati attuali su Cloud?`)) {
+                        mergeCloudState(parsed);
+                        syncToCloud();
+                        updateUI();
+                        alert('✅ Backup ripristinato e sincronizzato in Cloud!');
+                    }
+                } catch (err) {
+                    alert('❌ Errore nella lettura del file JSON.');
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.readAsText(file);
         }
 
         function downloadFile(content, fileName, contentType) {
